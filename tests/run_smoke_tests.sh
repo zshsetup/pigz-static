@@ -33,7 +33,7 @@ fail() {
 }
 
 version="$("$BIN" --version)"
-echo "$version" | grep -q '^pigz ' || fail "pigz --version: $version"
+grep -q '^pigz ' <<<"$version" || fail "pigz --version: $version"
 pass "$version"
 
 head -c 300000 /dev/urandom | od -An -tx1 >"$TMP/data"
@@ -46,7 +46,7 @@ gzip -t "$TMP/data.gz" 2>/dev/null || true
 pass "compresses and decompresses in parallel"
 
 # the output must be gzip compatible
-printf 'pmg\n' | "$BIN" -c | gzip -dc | grep -q '^pmg$' || fail "gzip cannot read the output"
+grep -q '^pmg$' < <(printf 'pmg\n' | "$BIN" -c | gzip -dc) || fail "gzip cannot read the output"
 pass "output readable by gzip"
 
 if [ "$(uname -s)" = Linux ] && ! LC_ALL=C grep -a -q 'ld-musl' "$BIN"; then
